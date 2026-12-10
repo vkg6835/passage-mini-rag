@@ -1,0 +1,109 @@
+{
+  "measuredAt": "2026-12-10T19:25:07.461Z",
+  "endpoint": "https://passage-mini-rag.passage-mini-rag.workers.dev",
+  "models": {
+    "embed": "@cf/baai/bge-small-en-v1.5",
+    "rerank": "@cf/baai/bge-reranker-base",
+    "answer": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+  },
+  "passages": 12,
+  "summary": {
+    "answerSuccess": [
+      6,
+      6
+    ],
+    "retrievalHitAt8": [
+      5,
+      5
+    ],
+    "rerankerHitAt4": [
+      5,
+      5
+    ]
+  },
+  "runs": [
+    {
+      "question": "When is the last shuttle back to town on Fridays?",
+      "expected": "18:40 local time.",
+      "answer": "The last shuttle from the field station to town on Fridays leaves at 18:40. [1]",
+      "retrievalEngine": "Cloudflare Vectorize",
+      "retrievedHit": true,
+      "rerankedHit": true,
+      "citedSections": [
+        "Shuttle timetable"
+      ],
+      "correct": true,
+      "elapsedMs": 1355,
+      "estimatedUsd": 0.00014937799999999998
+    },
+    {
+      "question": "Where do visitors pick up their field kits?",
+      "expected": "At the equipment desk in the map room.",
+      "answer": "Visitors collect field kits from the equipment desk in the map room. [1]",
+      "retrievalEngine": "Cloudflare Vectorize",
+      "retrievedHit": true,
+      "rerankedHit": true,
+      "citedSections": [
+        "Equipment desk"
+      ],
+      "correct": true,
+      "elapsedMs": 914,
+      "estimatedUsd": 0.00013767999999999997
+    },
+    {
+      "question": "How often are the rain gauges routinely calibrated?",
+      "expected": "Every 14 days.",
+      "answer": "The rain gauges are routinely calibrated every 14 days. [1]",
+      "retrievalEngine": "Cloudflare Vectorize",
+      "retrievedHit": true,
+      "rerankedHit": true,
+      "citedSections": [
+        "Rain gauge checks"
+      ],
+      "correct": true,
+      "elapsedMs": 1797,
+      "estimatedUsd": 0.000130607
+    },
+    {
+      "question": "What are the start and end times of quiet hours in the cabins?",
+      "expected": "22:00 to 06:30.",
+      "answer": "Quiet hours in the shared cabins start at 22:00. [1] Quiet hours in the shared cabins end at 06:30. [1]",
+      "retrievalEngine": "Cloudflare Vectorize",
+      "retrievedHit": true,
+      "rerankedHit": true,
+      "citedSections": [
+        "Quiet hours",
+        "Quiet hours"
+      ],
+      "correct": true,
+      "elapsedMs": 1097,
+      "estimatedUsd": 0.000179687
+    },
+    {
+      "question": "How much notice do I need to cancel my cabin for a full refund?",
+      "expected": "At least 48 hours before arrival.",
+      "answer": "You need to cancel a cabin reservation at least 48 hours before arrival to receive a full refund. [1]",
+      "retrievalEngine": "Cloudflare Vectorize",
+      "retrievedHit": true,
+      "rerankedHit": true,
+      "citedSections": [
+        "Booking changes"
+      ],
+      "correct": true,
+      "elapsedMs": 923,
+      "estimatedUsd": 0.00015378
+    },
+    {
+      "question": "What is the station's Wi-Fi password?",
+      "expected": "The handbook does not provide a Wi-Fi password.",
+      "answer": "The document does not contain enough evidence to answer this question.",
+      "retrievalEngine": "Cloudflare Vectorize",
+      "retrievedHit": null,
+      "rerankedHit": null,
+      "citedSections": [],
+      "correct": true,
+      "elapsedMs": 1053,
+      "estimatedUsd": 0.000098598
+    }
+  ]
+}

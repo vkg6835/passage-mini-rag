@@ -21,8 +21,23 @@ const source = {
 // These fixtures exercise provider contracts. Live model quality is measured in evaluation/run.mjs.
 function bindings() {
   const records = new Map();
+  const recent = new Map();
   const vector = Array(384).fill(0.01);
   const env = {
+    RECENT_INDEX: {
+      getByName(ns) {
+        return {
+          count: async () => recent.get(ns)?.length ?? 0,
+          stage: async (batch) => {
+            recent.set(ns, batch);
+          },
+          search: async (_, k) =>
+            (recent.get(ns) ?? [])
+              .slice(0, k)
+              .map((v, i) => ({ metadata: v.metadata, score: 1 - i * 0.1 })),
+        };
+      },
+    },
     VECTOR_INDEX: {
       getByIds: async (ids) =>
         ids.flatMap((id) => (records.has(id) ? [records.get(id)] : [])),
@@ -51,17 +66,7 @@ function bindings() {
               { id: 0, score: 0.12 },
             ],
           };
-        return {
-          response: {
-            claims: [
-              {
-                answer: "The last bus leaves at 18:40.",
-                source: 1,
-                quote: "The last bus leaves at 18:40.",
-              },
-            ],
-          },
-        };
+        return { response: "The last bus leaves at 18:40. [1.1]" };
       },
     },
     REQUEST_LIMIT: { limit: async () => ({ success: true }) },
@@ -140,22 +145,61 @@ test("citations refer to reranked positions after retrieval order changes", asyn
   assert.ok(answer.usage.estimatedUsd > 0);
 });
 
-test("missing support and invalid references cannot become citations", () => {
-  const evidence = [{ text: "Use the east door." }];
-  assert.deepEqual(verifiedClaims({ claims: [] }, evidence), []);
-  assert.deepEqual(
-    verifiedClaims(
-      {
-        claims: [
-          { answer: "West.", source: 1, quote: "Use the west door." },
-          { answer: "East.", source: 8, quote: "east door" },
-          { answer: "East.", source: 1, quote: " " },
-        ],
-      },
-      evidence,
-    ),
-    [],
+test("a fresh upload can be searched while Vectorize is still applying its write", async () => {
+  const { env } = bindings();
+  env.VECTOR_INDEX.upsert = async () => ({ mutationId: "queued" });
+  const doc = await indexDocument(env, key, source);
+  assert.deepEqual(await indexStatus(env, key, doc.documentId), {
+    ready: true,
+  });
+  const result = await askQuestion(env, key, {
+    documentId: doc.documentId,
+    question: "When does the bus leave?",
+  });
+  assert.equal(result.retrievalEngine, "Cloudflare SQLite (exact cosine)");
+  assert.equal(result.claims[0].quote, "The last bus leaves at 18:40.");
+  assert.deepEqual(await indexStatus(env, otherKey, doc.documentId), {
+    ready: false,
+  });
+});
+
+test("unknown evidence IDs and unsupported claims stay out of answers", () => {
+  const evidence = [["Use the east door."], ["The desk is open."]];
+  for (const output of [
+    "NO_ANSWER",
+    "Use the west door.",
+    "West. [8.1]",
+    "East. [1.2]",
+    "East. [1.1] [9.1]",
+  ]) {
+    assert.deepEqual(verifiedClaims(output, evidence), []);
+  }
+  const [claim] = verifiedClaims(
+    "Enter through the east door while the desk is open. [1.1] [2.1]",
+    evidence,
   );
+  assert.deepEqual(claim.references, [
+    { citation: 1, quote: "Use the east door." },
+    { citation: 2, quote: "The desk is open." },
+  ]);
+});
+
+test("only the bundled public sample can share its index between workspaces", async () => {
+  const { env } = bindings();
+  const { default: sample } = await import("../public/sample.json", {
+    with: { type: "json" },
+  });
+  const demo = await indexDocument(env, key, sample);
+  assert.deepEqual(await indexStatus(env, otherKey, demo.documentId), {
+    ready: true,
+  });
+  const edited = await indexDocument(env, key, {
+    ...sample,
+    text: sample.text + " An individual note.",
+  });
+  assert.deepEqual(await indexStatus(env, otherKey, edited.documentId), {
+    ready: false,
+  });
 });
 
 test("HTTP entry point returns actionable input and rate-limit errors", async () => {

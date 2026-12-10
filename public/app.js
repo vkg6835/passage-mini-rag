@@ -1,4 +1,5 @@
 const $ = (id) => document.getElementById(id);
+const passageCount = (n) => n + (n === 1 ? " passage" : " passages");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const emptyPanel = $("answer-panel").firstElementChild.cloneNode(true);
 const storeKey = "passage.workspace.v1";
@@ -72,7 +73,7 @@ function controls() {
     $("doc-text").value.length.toLocaleString("en-US") + " / 40,000";
   $("active-source").textContent =
     active?.ready && !dirty
-      ? active.title + " · " + active.chunks + " passages"
+      ? active.title + " · " + passageCount(active.chunks)
       : active && dirty
         ? "Index your edits to ask about this version."
         : "Index a source to begin.";
@@ -125,7 +126,7 @@ function changed() {
 }
 
 async function waitForIndex() {
-  const deadline = Date.now() + 80000;
+  const deadline = Date.now() + 150000;
   let delay = 1300;
   while (Date.now() < deadline) {
     const status = await api("status", { documentId: active.documentId });
@@ -133,8 +134,8 @@ async function waitForIndex() {
       active.ready = true;
       sourceStatus(
         "Indexed · " +
-          active.chunks +
-          " passages · " +
+          passageCount(active.chunks) +
+          " · " +
           (active.elapsedMs / 1000).toFixed(2) +
           " s to submit",
       );
@@ -158,6 +159,11 @@ async function indexSource({ resume = false } = {}) {
     if (!resume) {
       sourceStatus("Splitting the document and creating embeddings…");
       resetAnswer();
+      if (!$("doc-title").value.trim()) {
+        const heading = $("doc-text").value.match(/^ {0,3}#{1,6}[ \t]+(.+)$/m);
+        $("doc-title").value =
+          heading?.[1].trim().slice(0, 100) || "Pasted document";
+      }
       const doc = await api("index", {
         title: $("doc-title").value.trim(),
         text: $("doc-text").value,
@@ -168,7 +174,7 @@ async function indexSource({ resume = false } = {}) {
       persist();
     }
     sourceStatus(
-      "Waiting for " + active.chunks + " passages to become searchable…",
+      "Waiting for " + passageCount(active.chunks) + " to become searchable…",
     );
     runSample = (await waitForIndex()) && Boolean(sampleQuestion);
   } catch (error) {
@@ -214,24 +220,26 @@ function renderAnswer(data) {
   const answer = el("p", "answer-text");
   if (data.abstained) answer.textContent = data.answer;
   for (const claim of data.claims) {
-    const cite = el("button", "cite", "[" + claim.citation + "]");
-    cite.type = "button";
-    cite.setAttribute("aria-label", "Read source passage " + claim.citation);
-    cite.addEventListener("click", () => {
-      const card = $("citation-" + claim.citation);
-      card.focus({ preventScroll: true });
-      card.scrollIntoView({
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-        block: "nearest",
-      });
-    });
-    answer.append(
-      document.createTextNode(claim.answer + " "),
-      cite,
-      document.createTextNode(" "),
+    answer.append(document.createTextNode(claim.answer + " "));
+    const citations = new Set(
+      (claim.references ?? [claim]).map((ref) => ref.citation),
     );
+    for (const number of citations) {
+      const cite = el("button", "cite", "[" + number + "]");
+      cite.type = "button";
+      cite.setAttribute("aria-label", "Read source passage " + number);
+      cite.addEventListener("click", () => {
+        const card = $("citation-" + number);
+        card.focus({ preventScroll: true });
+        card.scrollIntoView({
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+          block: "nearest",
+        });
+      });
+      answer.append(cite, document.createTextNode(" "));
+    }
   }
   $("answer-panel").replaceChildren(answer);
   const { usage, timings } = data;
@@ -252,6 +260,7 @@ function renderAnswer(data) {
     const quotes = [
       ...new Set(
         data.claims
+          .flatMap((c) => c.references ?? [c])
           .filter((c) => c.citation === item.citation)
           .map((c) => c.quote),
       ),
@@ -287,6 +296,7 @@ function renderAnswer(data) {
     sources.append(card);
   }
   const trace = el("details", "trace");
+  trace.open = true;
   trace.append(
     el(
       "summary",
@@ -299,7 +309,7 @@ function renderAnswer(data) {
     ),
   );
   trace.append(
-    el("h4", "", "Vector search"),
+    el("h4", "", "Vector search · " + data.retrievalEngine),
     traceList(data.retrieved, false),
     el("h4", "", "Reranker order sent to the LLM"),
     traceList(data.reranked, true),
@@ -363,7 +373,7 @@ $("doc-text").value = saved?.text ?? "";
 if (active && !dirty)
   sourceStatus(
     active.ready
-      ? "Indexed · " + active.chunks + " passages"
+      ? "Indexed · " + passageCount(active.chunks)
       : "Indexing is in progress. Check its status to continue.",
   );
 controls();
@@ -416,7 +426,6 @@ $("upload").addEventListener("change", async (event) => {
       true,
     );
   }
-  event.target.value = "";
 });
 $("sample").addEventListener("click", async () => {
   busy = true;
@@ -426,6 +435,7 @@ $("sample").addEventListener("click", async () => {
     if (!response.ok) throw new Error("The sample could not be loaded.");
     const sample = await response.json();
     mode = "paste";
+    $("upload").value = "";
     source = sample.source;
     $("doc-title").value = sample.title;
     $("doc-text").value = sample.text;

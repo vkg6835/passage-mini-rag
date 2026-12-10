@@ -22,7 +22,7 @@ export default {
         return Response.json(
           {
             service: "passage",
-            configured: Boolean(env.AI && env.VECTOR_INDEX),
+            configured: Boolean(env.AI && env.VECTOR_INDEX && env.RECENT_INDEX),
           },
           { headers },
         );

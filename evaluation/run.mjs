@@ -54,11 +54,14 @@ for (const item of gold) {
     documentId: doc.documentId,
     question: item.question,
   });
-  const citedSections = result.claims.map(
+  const references = result.claims.flatMap(
+    (claim) => claim.references ?? [claim],
+  );
+  const citedSections = references.map(
     (c) => result.reranked[c.citation - 1]?.section,
   );
   const normalize = (s) => s.replace(/\s+/gu, " ").trim();
-  const validQuotes = result.claims.every(
+  const validQuotes = references.every(
     (c) =>
       normalize(result.reranked[c.citation - 1]?.text ?? "").includes(
         normalize(c.quote),
@@ -76,6 +79,7 @@ for (const item of gold) {
     question: item.question,
     expected: item.expected,
     answer: result.answer,
+    retrievalEngine: result.retrievalEngine,
     retrievedHit: item.section
       ? result.retrieved.some((c) => c.section === item.section)
       : null,
