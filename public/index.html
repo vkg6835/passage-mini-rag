@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f7f8f4" />
+    <meta
+      name="description"
+      content="Search a document and ask questions with answers linked to the original passages."
+    />
+    <title>Passage · Document workspace</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="book" viewBox="0 0 24 24">
+        <path
+          d="M3 5.6c3.7-.6 6.6.2 9 2.1 2.4-1.9 5.3-2.7 9-2.1v13c-3.7-.6-6.6.1-9 2-2.4-1.9-5.3-2.6-9-2zM12 7.7v12.9"
+        />
+      </symbol>
+      <symbol id="file" viewBox="0 0 24 24">
+        <path d="M6 3.5h8l4 4V20H6zM14 3.5V8h4M9 12h6M9 15.5h5" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M4 12h15m-6-6 6 6-6 6" />
+      </symbol>
+      <symbol id="external" viewBox="0 0 24 24">
+        <path d="M6 18 18 6M7 6h11v11" />
+      </symbol>
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6" />
+        <path d="m15 15 5 5" />
+      </symbol>
+      <symbol id="layers" viewBox="0 0 24 24">
+        <path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" />
+      </symbol>
+    </svg>
+    <header class="site-head">
+      <div class="wrap nav">
+        <a class="brand" href="/" aria-label="Passage home"
+          ><span class="brand-mark"
+            ><svg class="icon"><use href="#book" /></svg></span
+          >Passage</a
+        >
+        <span class="nav-divider"></span
+        ><span class="nav-current">Workspace</span>
+        <a
+          class="repo"
+          href="https://github.com/vkg6835/passage-mini-rag"
+          target="_blank"
+          rel="noreferrer"
+          >GitHub <svg class="icon small"><use href="#external" /></svg
+        ></a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>Document workspace</h1>
+          <p>Ask a question and follow each citation back to the source.</p>
+        </div>
+        <button id="sample" class="outline" type="button">
+          <svg class="icon"><use href="#book" /></svg>Try a sample
+        </button>
+      </div>
+      <div class="columns">
+        <section class="card source-card" aria-labelledby="source-heading">
+          <div class="card-head">
+            <span class="icon-box"
+              ><svg class="icon"><use href="#file" /></svg
+            ></span>
+            <h2 id="source-heading">Source document</h2>
+          </div>
+          <div class="mode-group" aria-label="Source input">
+            <button type="button" id="paste-mode" aria-pressed="true">
+              Paste text
+            </button>
+            <button type="button" id="file-mode" aria-pressed="false">
+              Upload file
+            </button>
+          </div>
+          <form id="index-form">
+            <label for="doc-title">Document title</label
+            ><input
+              id="doc-title"
+              maxlength="100"
+              placeholder="e.g. Visitor handbook"
+              required
+            />
+            <div id="file-area" hidden>
+              <label for="upload">Text file</label
+              ><input
+                id="upload"
+                type="file"
+                accept=".txt,.md,text/plain,text/markdown"
+              /><small>UTF-8 text or Markdown</small>
+            </div>
+            <div class="label-row">
+              <label for="doc-text">Source text</label
+              ><span id="counter">0 / 40,000</span>
+            </div>
+            <textarea
+              id="doc-text"
+              maxlength="40000"
+              placeholder="Paste the text you want to search…"
+              required
+            ></textarea>
+            <p class="hint">
+              Use Markdown headings to keep section names in your citations.
+            </p>
+            <button class="primary index-action" id="index" type="submit">
+              <svg class="icon"><use href="#layers" /></svg>Index document
+            </button>
+          </form>
+          <div id="source-status" class="status" role="status" hidden></div>
+          <button class="text-action" id="check" type="button" hidden>
+            Check indexing status
+          </button>
+        </section>
+        <div class="right-col">
+          <section
+            class="card question-card"
+            aria-labelledby="question-heading"
+          >
+            <div class="card-head">
+              <span class="icon-box"
+                ><svg class="icon"><use href="#search" /></svg
+              ></span>
+              <h2 id="question-heading">Ask a question</h2>
+            </div>
+            <form id="query-form">
+              <label class="sr-only" for="question"
+                >Question for your source</label
+              >
+              <textarea
+                id="question"
+                maxlength="600"
+                placeholder="What would you like to know about this document?"
+                required
+              ></textarea>
+              <div class="ask-row">
+                <span id="active-source">Index a source to begin.</span
+                ><button class="primary" id="ask" type="submit" disabled>
+                  Ask Passage <svg class="icon"><use href="#arrow" /></svg>
+                </button>
+              </div>
+            </form>
+          </section>
+          <section class="card answer-card" aria-labelledby="answer-heading">
+            <div class="answer-head">
+              <h2 id="answer-heading">Answer</h2>
+              <span class="answer-state" id="answer-state"
+                >Awaiting question</span
+              >
+            </div>
+            <div id="answer-panel" aria-live="polite">
+              <div class="empty">
+                <div class="paper-art" aria-hidden="true">
+                  <i></i><b></b><span>[1]</span>
+                </div>
+                <h3>Your answer will appear here</h3>
+                <p>Each citation opens the passage that supports it.</p>
+              </div>
+            </div>
+            <div id="results" hidden></div>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <span>Passage</span
+        ><a
+          href="https://github.com/vkg6835/passage-mini-rag#architecture"
+          target="_blank"
+          rel="noreferrer"
+          >Architecture and evaluation
+          <svg class="icon small"><use href="#external" /></svg
+        ></a>
+      </footer>
+    </main>
+  </body>
+</html>

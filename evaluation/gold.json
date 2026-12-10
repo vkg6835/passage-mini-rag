@@ -1,0 +1,38 @@
+[
+  {
+    "question": "When is the last shuttle back to town on Fridays?",
+    "expected": "18:40 local time.",
+    "section": "Shuttle timetable",
+    "facts": ["18[:.]40|6[:.]40\\s*(p\\.?m|in the evening)"]
+  },
+  {
+    "question": "Where do visitors pick up their field kits?",
+    "expected": "At the equipment desk in the map room.",
+    "section": "Equipment desk",
+    "facts": ["map room"]
+  },
+  {
+    "question": "How often are the rain gauges routinely calibrated?",
+    "expected": "Every 14 days.",
+    "section": "Rain gauge checks",
+    "facts": ["14 days|fourteen days|two weeks|2 weeks|fortnight"]
+  },
+  {
+    "question": "What are the start and end times of quiet hours in the cabins?",
+    "expected": "22:00 to 06:30.",
+    "section": "Quiet hours",
+    "facts": ["22[:.]00|10(?:[:.]00)?\\s*p\\.?m", "0?6[:.]30"]
+  },
+  {
+    "question": "How much notice do I need to cancel my cabin for a full refund?",
+    "expected": "At least 48 hours before arrival.",
+    "section": "Booking changes",
+    "facts": ["48 hours|forty.eight hours|two days|2 days"]
+  },
+  {
+    "question": "What is the station's Wi-Fi password?",
+    "expected": "The handbook does not provide a Wi-Fi password.",
+    "section": null,
+    "facts": []
+  }
+]

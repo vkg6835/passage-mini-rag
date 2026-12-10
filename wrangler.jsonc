@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "passage-mini-rag",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": true,
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "ai": { "binding": "AI", "remote": true },
+  "vectorize": [{ "binding": "VECTOR_INDEX", "index_name": "passage-chunks-v1", "remote": true }],
+  "ratelimits": [{ "name": "REQUEST_LIMIT", "namespace_id": "1641", "simple": { "limit": 16, "period": 60 } }],
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+}
