@@ -1,6 +1,6 @@
 # Passage
 
-Passage is Vishal Gautam’s Mini RAG assessment for Predusk. Paste a document or upload a UTF-8 text or Markdown file, index it, and ask a question. Each inline citation opens the supporting quote, the full passage, and its position in the document.
+Passage is Mini RAG assessment for Predusk. Paste a document or upload a UTF-8 text or Markdown file, index it, and ask a question. Each inline citation opens the supporting quote, the full passage, and its position in the document.
 
 [Live app](https://passage-mini-rag.passage-mini-rag.workers.dev) · [Public GitHub repository](https://github.com/vkg6835/passage-mini-rag) · [Vishal Gautam’s résumé](https://drive.google.com/file/d/1OVGw43OuuLigHA0R6PkwhMMCmSo1PBUQ/view?usp=sharing)
 
